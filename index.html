@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="WebéDarts">
+<title>WebéDarts</title>
+<link href="https://fonts.googleapis.com/css?family=Barlow+Condensed:500,600,700|Barlow:400,500,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121517;--pn:#1c2124;--pn2:#262c30;--ln:#343c41;--ink:#f2eee4;--mu:#a0a8ad;--red:#e2333d;--grn:#16a35e;--gt:#173326;--sis:#e8d9b8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#121517;color:#f2eee4}
+body{font:16px/1.45 Barlow,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+button,label.btn{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;-webkit-appearance:none;margin:0}
+input,textarea{font:inherit;font-size:17px;-webkit-user-select:text;user-select:text;-webkit-appearance:none}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Helvetica Neue",Arial,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.wrap{max-width:1240px;margin:0 auto;padding:16px 3vw 32px}
+.top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:36px;-webkit-flex:1;flex:1;margin:0 12px}
+.btn{display:inline-block;line-height:46px;min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);font-weight:600;white-space:nowrap;text-align:center}
+.btn.pri{background:var(--grn);border-color:var(--grn);color:#fff}
+.btn.dng{background:transparent;border-color:var(--red);color:#ff9aa0}
+.btn.ghost{background:transparent}
+.btn.sm{line-height:42px;min-height:44px;padding:0 12px;font-size:15px}
+.empty{color:var(--mu);padding:24px 0}
+.home{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;min-height:90vh}
+.home .board{width:46%;max-width:520px;margin-right:5%}
+.menu{-webkit-flex:1;flex:1}
+.menu>*{margin-bottom:12px}
+.menu h1{font-size:58px;margin-bottom:4px}
+.status{font-size:14px;color:var(--mu);margin:0 0 8px}
+.mbtn{display:-webkit-flex;display:flex;width:100%;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;min-height:68px;padding:0 20px;border-radius:14px;background:var(--pn);border:1px solid var(--ln);font-family:"Barlow Condensed",Arial,sans-serif;font-size:27px;font-weight:600;text-align:left}
+.mbtn small{font-family:Barlow,Arial,sans-serif;font-size:14px;color:var(--mu);font-weight:500;margin-left:12px;text-align:right}
+.mbtn.pri{background:var(--grn);border-color:var(--grn);color:#fff}.mbtn.pri small{color:#d9f5e6}
+@media(max-width:700px){.home{display:block;min-height:0}.home .board{display:block;width:70%;margin:0 auto 20px}}
+.av{width:44px;height:44px;border-radius:50%;-webkit-flex:none;flex:none;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;font-size:20px;color:#fff;overflow:hidden;background:#555}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.l{width:60px;height:60px;font-size:26px}.av.xl{width:120px;height:120px;font-size:50px;margin:0 auto}
+.grid,.types,.picks,.kpis{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:-5px}
+.grid>*,.types>*,.picks>*,.kpis>*{margin:5px}
+.grid>*{width:calc(33.333% - 10px)}.types>*{width:calc(20% - 10px)}.picks>*{width:calc(25% - 10px)}.kpis>*{width:calc(25% - 10px)}
+@media(max-width:900px){.types>*{width:calc(33.333% - 10px)}.picks>*,.kpis>*{width:calc(33.333% - 10px)}.grid>*{width:calc(50% - 10px)}}
+@media(max-width:600px){.types>*,.picks>*,.kpis>*,.grid>*{width:calc(50% - 10px)}}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.card h2{font-size:28px;margin-bottom:8px}
+.pc{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;min-height:92px;text-align:left}
+.pc>div{margin-left:14px;overflow:hidden}
+.pc b{font-size:20px;display:block}.pc span{color:var(--mu);font-size:14px}
+.form{max-width:560px}.form>*{margin-bottom:18px}.form>*:last-child{margin-bottom:0}
+.field label{display:block;font-size:14px;color:var(--mu);margin-bottom:6px}
+.field input{width:100%;height:52px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink)}
+.photo{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}.photo .av.xl{margin:0 18px 0 0}
+.row{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;margin:-5px}
+.row>*{margin:5px 8px 5px 5px}
+.row.c{-webkit-justify-content:center;justify-content:center}
+.lbl{font-size:14px;color:var(--mu)}
+.ta{width:100%;height:150px;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);font-size:13px;margin-bottom:12px}
+.sec{margin-bottom:26px}.sec h2{font-size:26px;margin-bottom:10px}
+.opt{min-height:72px;border-radius:12px;border:2px solid var(--ln);background:var(--pn);padding:10px 14px;text-align:left}
+.opt b{font-family:"Barlow Condensed",Arial,sans-serif;font-size:26px;display:block;line-height:1.1}.opt span{font-size:13px;color:var(--mu)}
+.opt.on,.pick.on{border-color:var(--grn);background:var(--gt)}
+.seg{display:inline-block;border:1px solid var(--ln);border-radius:10px;overflow:hidden;white-space:nowrap}
+.seg button{height:44px;min-width:52px;padding:0 13px;border:0;background:var(--pn);border-right:1px solid var(--ln);border-radius:0}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--grn);color:#fff}
+.rules{color:var(--mu);font-size:15px;max-width:70ch;margin:12px 0}
+.pick{position:relative;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;min-height:68px;padding:10px 14px;border-radius:12px;border:2px solid var(--ln);background:var(--pn);text-align:left}
+.pick b{font-weight:600;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:12px}
+.pick .ord{position:absolute;top:4px;right:10px;font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;color:#7ee0ad;font-size:22px}
+.guest{display:-webkit-flex;display:flex;margin-top:12px;max-width:460px}.guest input{-webkit-flex:1;flex:1;height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--pn2);color:var(--ink);margin-right:10px}
+.bar{position:-webkit-sticky;position:sticky;bottom:0;padding:14px 0;background:#121517;display:-webkit-flex;display:flex;-webkit-justify-content:flex-end;justify-content:flex-end;-webkit-align-items:center;align-items:center}
+.bar .lbl{-webkit-flex:1;flex:1}.bar .btn{margin-left:12px}
+.game{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;padding:10px;overflow:hidden}
+.game.land{-webkit-flex-direction:row;flex-direction:row}
+.gl{-webkit-flex:1;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-bottom:10px}
+.game.land .gl{margin:0 14px 0 0;width:52%;-webkit-flex:none;flex:none}
+.gl>*{margin-bottom:8px}
+.ghead{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.ghead h2{font-size:23px;-webkit-flex:1;flex:1}.ghead .btn{margin-left:8px}
+.msg{font-family:"Barlow Condensed",Arial,sans-serif;font-size:23px;font-weight:600;text-align:center;border-radius:10px;padding:4px 8px}
+.msg.bad{background:#4a1519;color:#ffb8bd}.msg.ok{background:#14402b;color:#c4f2d9}
+.pl{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center;padding:10px 14px;border-radius:12px;background:var(--pn);border:2px solid transparent}
+.pl.cur{border-color:var(--grn);background:var(--gt)}
+.pl.out{opacity:.4}
+.pl>div:nth-child(2){-webkit-flex:1;flex:1;margin:0 12px;overflow:hidden}
+.pl .nm{font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .sub{font-size:14px;color:var(--mu)}
+.pl .big{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;font-size:60px;line-height:1;text-align:right}
+.pl .info{width:100%;padding-left:72px;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-align-items:center;align-items:center}
+.pl .info>*{margin:3px 6px 0 0}
+.many .pl{padding:6px 12px}.many .pl .big{font-size:44px}.many .av.l{width:44px;height:44px;font-size:20px}.many .pl .info{padding-left:56px}
+.chip{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:600;font-size:18px;padding:0 9px;border-radius:7px;background:var(--pn2);border:1px solid var(--ln);white-space:nowrap}
+.chip.tot{border-color:transparent;background:transparent;color:var(--mu)}
+.chip.co{background:var(--sis);color:#1b1b1b;border-color:var(--sis)}
+.chip.bust{background:#4a1519;border-color:var(--red);color:#ffb8bd}
+.kl{color:#7ee0ad;font-weight:600}.lives{letter-spacing:2px;color:var(--red)}
+.prog{width:100%;height:8px;border-radius:4px;background:var(--pn2);overflow:hidden}.prog i{display:block;height:100%;background:var(--grn)}
+.ct{width:100%;border-collapse:collapse;background:var(--pn);table-layout:fixed}
+.ct th,.ct td{text-align:center;padding:3px 2px;border-bottom:1px solid var(--ln)}
+.ct th{font-weight:600;font-size:14px;padding-top:8px}
+.ct th.cur{background:var(--gt);color:#c4f2d9}
+.ct th .av{width:36px;height:36px;font-size:16px;margin:0 auto 2px}
+.ct .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct td.n{font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;font-size:26px;color:var(--sis);width:54px}
+.ct td.n.closed{color:var(--mu);text-decoration:line-through}
+.ct td svg{color:var(--sis);vertical-align:middle}.ct td svg.full{color:#7ee0ad}
+.ct tr.pts td{font-family:"Barlow Condensed",Arial,sans-serif;font-size:30px;font-weight:700;border-bottom:0}
+.turn{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;min-height:28px}.turn>*{margin-right:6px}
+.kp{-webkit-flex:none;flex:none}
+.game.land .kp{-webkit-flex:1;flex:1}
+.who{font-size:18px;text-align:center;padding:2px 0 6px}.who b{font-size:22px}
+.mods,.kb,.nums{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:0 -4px}
+.mods .k,.kb .k{-webkit-flex:1;flex:1;margin:4px;height:56px}
+.nums .k{width:calc(20% - 8px);margin:4px}
+.k{border-radius:10px;border:1px solid var(--ln);background:var(--pn2);font-family:"Barlow Condensed",Arial,sans-serif;font-weight:700;font-size:32px;padding:0}
+.k:active{background:#3c464b}
+.k.hl{border-color:var(--sis);box-shadow:inset 0 0 0 2px var(--sis)}
+.k.dim{opacity:.35}
+.mods .k,.kb .k{font-size:24px}
+.mods .k.s.on{background:var(--ink);color:var(--bg)}
+.mods .k.d.on{background:var(--grn);border-color:var(--grn);color:#fff}
+.mods .k.t.on{background:var(--red);border-color:var(--red);color:#fff}
+.kb .miss{color:var(--mu)}
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.74);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:20px;z-index:10}
+.dlg{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:26px;max-width:540px;width:100%;text-align:center}
+.dlg>*{margin-bottom:16px}.dlg>*:last-child{margin-bottom:0}
+.dlg h2{font-size:42px}.dlg p{margin:0 0 16px;color:var(--mu)}
+.sumr div{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;padding:8px 12px;border-radius:8px;background:var(--pn2);margin-bottom:6px;text-align:left}
+.sumr span:last-child{color:var(--mu);text-align:right;margin-left:12px}
+.kpi{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:38px}.kpi span{font-size:13px;color:var(--mu)}
+table.t{width:100%;border-collapse:collapse;background:var(--pn)}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid var(--ln);text-align:left}
+.t th{font-size:14px;color:var(--mu);font-weight:500}
+.t .r{text-align:right;white-space:nowrap}
+.chips{display:-webkit-flex;display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;margin-bottom:18px}
+.chipbtn{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;height:52px;padding:4px 16px 4px 4px;border-radius:999px;border:2px solid var(--ln);background:var(--pn);-webkit-flex:none;flex:none;font-weight:600;margin-right:8px}
+.chipbtn.on{border-color:var(--grn);background:var(--gt)}
+.chipbtn .av{width:40px;height:40px;font-size:18px;margin-right:8px}
+.phead{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:18px}.phead .av.xl{margin:0 16px 0 0;width:84px;height:84px;font-size:36px}.phead h2{font-size:40px}
+#toast{position:fixed;left:50%;bottom:28px;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#f2eee4;color:#121517;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+</style></head><body>
+<div id="app"><div class="wrap"><h1 style="font-size:48px">WebéDarts</h1><p class="status">Chargement…</p></div></div>
+<div id="toast"></div>
+<script>
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(r) { for (var t = 1; t < arguments.length; t++) { var o = null != arguments[t] ? arguments[t] : {}; t % 2 ? ownKeys(Object(o), !0).forEach(function (t) { _defineProperty(r, t, o[t]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(r, Object.getOwnPropertyDescriptors(o)) : ownKeys(Object(o)).forEach(function (e) { Object.defineProperty(r, e, Object.getOwnPropertyDescriptor(o, e)); }); } return r; }
+function _defineProperty(r, t, o) { return (t = _toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
+function _toPropertyKey(r) { var o = _toPrimitive(r, "string"); return "symbol" == typeof o ? o : o + ""; }
+function _toPrimitive(t, e) { if ("object" != typeof t || !t) return t; var r; if ("undefined" != typeof Symbol && void 0 !== (r = t[Symbol.toPrimitive])) { var i = r.call(t, e || "default"); if ("object" != typeof i) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === e ? String : Number)(t); }
+function _toConsumableArray(t) { var m = _iterableToArray(t); return m === t ? _arrayLikeToArray(t) : m || _unsupportedIterableToArray(t) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
+function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e.return && (a = e.return(), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
+function _createForOfIteratorHelper(e, t) { var _n2 = "undefined" != typeof Symbol && e[Symbol.iterator] || e["@@iterator"]; if (!_n2) { if (Array.isArray(e) || (_n2 = _unsupportedIterableToArray(e)) || t && e && "number" == typeof e.length) { _n2 && (e = _n2); var o = 0, F = function F() {}; return { s: F, n: function n() { return o >= e.length ? { done: !0 } : { done: !1, value: e[o++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var a, u, i = !0; return { s: function s() { _n2 = _n2.call(e); }, n: function n() { i = !0; var r = _n2.next(); return r.done ? { done: !0 } : { value: r.value, done: i = !1 }; }, e: function e(r) { a = !0, u = r; }, f: function f() { try { i || null == _n2.return || _n2.return(); } finally { if (a) throw u; } } }; }
+function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+if (!Object.entries) Object.entries = function (o) {
+  return Object.keys(o).map(function (k) {
+    return [k, o[k]];
+  });
+};
+if (!Object.values) Object.values = function (o) {
+  return Object.keys(o).map(function (k) {
+    return o[k];
+  });
+};
+(function () {
+  var app = document.getElementById('app'),
+    toastEl = document.getElementById('toast');
+  var esc = function esc(v) {
+    return String(v !== null && v !== void 0 ? v : '').replace(/[&<>"']/g, function (c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
+  };
+  var LS = {
+    get(k, d) {
+      try {
+        var v = localStorage.getItem(k);
+        return v ? JSON.parse(v) : d;
+      } catch (e) {
+        return d;
+      }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem(k, JSON.stringify(v));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+  };
+  var uid = function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  };
+  var COLORS = ['#b8323a', '#14935a', '#2f6fd6', '#b9740f', '#8443a8', '#0f817a', '#a8366a', '#566573'];
+  var CR = [20, 19, 18, 17, 16, 15, 25];
+  var TYPES = {
+    x501: {
+      n: '501',
+      d: 'Partir de 501 et finir pile à zéro',
+      min: 1
+    },
+    x301: {
+      n: '301',
+      d: 'Même règle, partie plus courte',
+      min: 1
+    },
+    cricket: {
+      n: 'Cricket',
+      d: 'Fermer 15 à 20 et le bull',
+      min: 2
+    },
+    atc: {
+      n: "Tour de l'horloge",
+      d: 'Toucher 1 à 20 dans l’ordre',
+      min: 1
+    },
+    killer: {
+      n: 'Killer',
+      d: 'Devenir killer et éliminer les autres',
+      min: 2
+    }
+  };
+  var RULES = {
+    x: "Chaque joueur retire ses points de 501 (ou 301) et doit tomber pile sur zéro. En sortie double, la dernière fléchette doit être un double ou le bull 50. Dépasser zéro, ou rester à 1 en sortie double, est un bust : la volée est annulée.",
+    cricket: "Il faut fermer 15, 16, 17, 18, 19, 20 et le bull en les touchant trois fois (un double compte pour deux, un triple pour trois). Un numéro fermé rapporte ensuite des points tant qu'un adversaire ne l'a pas fermé. Gagne celui qui a tout fermé avec au moins autant de points que les autres.",
+    atc: "Toucher 1, puis 2, et ainsi de suite jusqu'à 20, puis le bull si l'option est active. Le premier arrivé gagne.",
+    killer: "Chaque joueur reçoit un numéro au hasard. Toucher le double de son numéro le rend killer. Un killer qui touche le double d'un adversaire lui retire une vie. Le dernier joueur en vie gagne."
+  };
+  var store = {
+    players: LS.get('wd.players', []),
+    games: LS.get('wd.games', [])
+  };
+  var cur = LS.get('fl.current', null);
+  var view = cur ? 'game' : 'home',
+    mod = 1,
+    statPid = null,
+    setup = null,
+    edit = null,
+    ask = null,
+    lastGame = null,
+    PL = [];
+  function list(col) {
+    return (store[col] || []).slice();
+  }
+  var players = function players() {
+    return list('players').filter(function (p) {
+      return p && typeof p.name === 'string';
+    }).sort(function (a, b) {
+      return (a.created || 0) - (b.created || 0);
+    });
+  };
+  var games = function games() {
+    return list('games').filter(function (g) {
+      return g && Array.isArray(g.pids);
+    }).sort(function (a, b) {
+      return (b.end || 0) - (a.end || 0);
+    });
+  };
+  function write(col, id, data) {
+    var arr = store[col].filter(function (d) {
+      return d.id !== id;
+    });
+    if (data) {
+      var o = Object.assign({}, data);
+      o.id = id;
+      arr.push(o);
+    }
+    store[col] = arr;
+    if (!LS.set('wd.' + col, arr)) toast('Mémoire pleine : enregistrement impossible');
+  }
+  function saveCur() {
+    LS.set('fl.current', cur);
+  }
+  function toast(t) {
+    toastEl.textContent = t;
+    toastEl.classList.add('on');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(function () {
+      return toastEl.classList.remove('on');
+    }, 2400);
+  }
+  function pById(id) {
+    return PL.find(function (p) {
+      return p.id === id;
+    });
+  }
+  function nameOf(id, g) {
+    var p = pById(id);
+    return p ? p.name : g && g.names && g.names[id] || 'Joueur';
+  }
+  function initials(n) {
+    return String(n || '').trim().split(/\s+/).map(function (w) {
+      return w[0] || '';
+    }).join('').slice(0, 2).toUpperCase() || '?';
+  }
+  function colorOf(id) {
+    var h = 0;
+    var _iterator = _createForOfIteratorHelper(String(id)),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var c = _step.value;
+        h = h * 31 + c.charCodeAt(0) >>> 0;
+      }
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
+    }
+    return COLORS[h % COLORS.length];
+  }
+  function av(id, g) {
+    var cls = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : '';
+    var p = pById(id),
+      ph = p && typeof p.photo === 'string' && p.photo.startsWith('data:image/') ? p.photo : '';
+    return `<span class="av ${cls}" style="background:${colorOf(id)}">${ph ? `<img alt="" src="${esc(ph)}">` : esc(initials(nameOf(id, g)))}</span>`;
+  }
+  function dl(d) {
+    var _d = _slicedToArray(d, 2),
+      s = _d[0],
+      m = _d[1];
+    if (!s) return 'Raté';
+    if (s === 25) return m === 2 ? 'Bull' : '25';
+    return (m === 3 ? 'T' : m === 2 ? 'D' : '') + s;
+  }
+  function fmtDate(ms) {
+    var d = new Date(ms),
+      z = function z(n) {
+        return (n < 10 ? '0' : '') + n;
+      };
+    return isNaN(d) ? '' : z(d.getDate()) + '/' + z(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes());
+  }
+  function parseEv(s) {
+    if (Array.isArray(s)) return s;
+    if (typeof s !== 'string' || !s) return [];
+    return s.split(',').map(function (x) {
+      return x.split('.').map(Number);
+    });
+  }
+  function pickNums(n) {
+    var a = _toConsumableArray(Array(20)).map(function (_, i) {
+      return i + 1;
+    });
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var _ref = [a[j], a[i]];
+      a[i] = _ref[0];
+      a[j] = _ref[1];
+    }
+    return a.slice(0, n);
+  }
+
+  /* ---------- moteur de jeu : rejoue toutes les fléchettes ---------- */
+  var FIN = [16, 20, 8, 18, 12, 10, 14, 4, 6, 2, 19, 17, 15, 13, 11, 9, 7, 5, 3, 1].map(function (i) {
+    return [i, 2];
+  });
+  FIN.push([25, 2]);
+  var ALL = [];
+  for (var i = 20; i >= 1; i--) ALL.push([i, 3]);
+  ALL.push([25, 2], [25, 1]);
+  for (var _i = 20; _i >= 1; _i--) ALL.push([_i, 1]);
+  for (var _i2 = 20; _i2 >= 1; _i2--) ALL.push([_i2, 2]);
+  var coCache = {};
+  function best(v) {
+    if (v >= 1 && v <= 20) return [v, 1];
+    if (v === 25) return [25, 1];
+    if (v === 50) return [25, 2];
+    if (v > 20 && v <= 60 && v % 3 === 0) return [v / 3, 3];
+    if (v > 20 && v <= 40 && v % 2 === 0) return [v / 2, 2];
+    return null;
+  }
+  function checkout(r, left) {
+    var key = r + '_' + left;
+    if (key in coCache) return coCache[key];
+    var res = null;
+    var fv = function fv(v) {
+      return FIN.find(function (f) {
+        return f[0] * f[1] === v;
+      });
+    };
+    if (r >= 2 && r <= 170) {
+      outer: for (var n = 1; n <= left; n++) {
+        if (n === 1) {
+          var f = fv(r);
+          if (f) {
+            res = [f];
+            break;
+          }
+        }
+        if (n === 2) {
+          var _iterator2 = _createForOfIteratorHelper(FIN),
+            _step2;
+          try {
+            for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+              var _f = _step2.value;
+              var a = best(r - _f[0] * _f[1]);
+              if (a) {
+                res = [a, _f];
+                break outer;
+              }
+            }
+          } catch (err) {
+            _iterator2.e(err);
+          } finally {
+            _iterator2.f();
+          }
+        }
+        if (n === 3) {
+          var _iterator3 = _createForOfIteratorHelper(ALL),
+            _step3;
+          try {
+            for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+              var _a = _step3.value;
+              var _iterator4 = _createForOfIteratorHelper(FIN),
+                _step4;
+              try {
+                for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
+                  var _f2 = _step4.value;
+                  var b = best(r - _a[0] * _a[1] - _f2[0] * _f2[1]);
+                  if (b) {
+                    res = [_a, b, _f2];
+                    break outer;
+                  }
+                }
+              } catch (err) {
+                _iterator4.e(err);
+              } finally {
+                _iterator4.f();
+              }
+            }
+          } catch (err) {
+            _iterator3.e(err);
+          } finally {
+            _iterator3.f();
+          }
+        }
+      }
+    }
+    return coCache[key] = res;
+  }
+  function nextP(S, p) {
+    for (var _i3 = 1; _i3 <= S.n; _i3++) {
+      var q = (p + _i3) % S.n;
+      if (!S.out[q]) return q;
+    }
+    return p;
+  }
+  function endTurn(S, bust) {
+    var p = S.cur;
+    S.last[p] = {
+      d: S.turn,
+      bust: !!bust
+    };
+    S.turn = [];
+    S.cur = nextP(S, p);
+    if (S.scores) S.ts = S.scores[S.cur];
+  }
+  function finish(S, p) {
+    S.done = true;
+    S.winner = p;
+    S.last[p] = {
+      d: S.turn
+    };
+    S.turn = [];
+  }
+  function turnStat(st, t) {
+    if (t === 180) st.t180++;else if (t >= 140) st.t140++;else if (t >= 100) st.t100++;
+  }
+  function lose(S, q, p, o) {
+    S.lives[q]--;
+    if (S.lives[q] <= 0) {
+      S.out[q] = true;
+      S.msg = ['bad', S.names[q] + ' est éliminé'];
+      var alive = S.out.map(function (x, i) {
+        return x ? -1 : i;
+      }).filter(function (i) {
+        return i >= 0;
+      });
+      if (alive.length === 1) {
+        finish(S, alive[0]);
+        return;
+      }
+      if (q === p) endTurn(S);
+    } else S.msg = ['bad', S.names[q] + ' perd une vie'];
+  }
+  var STEP = {
+    x(S, o, p, s, m) {
+      var st = S.st[p];
+      st.legDarts++;
+      var b = S.scores[p],
+        v = s * m;
+      if (o.dout && (b === 50 || b <= 40 && b % 2 === 0)) st.coAtt++;
+      var a = b - v;
+      if (a < 0 || o.dout && (a === 1 || a === 0 && m !== 2)) {
+        st.pts -= S.ts - b;
+        S.scores[p] = S.ts;
+        S.msg = ['bad', 'Bust'];
+        endTurn(S, true);
+        return;
+      }
+      S.scores[p] = a;
+      st.pts += v;
+      if (a === 0) {
+        var tot = S.ts;
+        if (o.dout) st.coHit++;
+        if (tot > st.hiCo) st.hiCo = tot;
+        turnStat(st, tot);
+        if (!st.bestLeg || st.legDarts < st.bestLeg) st.bestLeg = st.legDarts;
+        S.st.forEach(function (x) {
+          return x.legDarts = 0;
+        });
+        S.legs[p]++;
+        if (S.legs[p] >= o.legs) {
+          finish(S, p);
+          return;
+        }
+        S.last = Array(S.n).fill(null);
+        S.turn = [];
+        S.scores.fill(S.start);
+        S.legStart = (S.legStart + 1) % S.n;
+        S.leg++;
+        S.cur = S.legStart;
+        S.ts = S.start;
+        S.msg = ['ok', `Manche pour ${S.names[p]} (finition ${tot}). ${S.names[S.cur]} engage la manche ${S.leg}.`];
+        return;
+      }
+      if (S.turn.length === 3) turnStat(st, S.ts - a);
+    },
+    cricket(S, o, p, s, m) {
+      var st = S.st[p];
+      if (s < 15) return;
+      st.marks += m;
+      var mk = S.marks[p];
+      var use = Math.max(0, Math.min(m, 3 - mk[s]));
+      mk[s] += use;
+      var ex = m - use;
+      if (ex > 0 && S.marks.some(function (x, q) {
+        return q !== p && x[s] < 3;
+      })) S.pts[p] += ex * s;
+      if (CR.every(function (c) {
+        return mk[c] >= 3;
+      }) && S.pts.every(function (x, q) {
+        return q === p || S.pts[p] >= x;
+      })) finish(S, p);
+    },
+    atc(S, o, p, s, m) {
+      var st = S.st[p];
+      if (s !== S.tg[S.pos[p]]) return;
+      st.hits++;
+      var adv = o.mult && s !== 25 ? m : 1;
+      var cap = S.pos[p] < 20 ? 20 : S.tg.length;
+      var np = Math.min(S.pos[p] + adv, cap);
+      S.pos[p] = np;
+      if (np >= S.tg.length) {
+        st.fin = st.darts;
+        finish(S, p);
+      }
+    },
+    killer(S, o, p, s, m) {
+      var st = S.st[p];
+      if (m !== 2 || !s || s === 25) return;
+      if (s === S.nums[p]) {
+        if (!S.killer[p]) {
+          S.killer[p] = true;
+          S.msg = ['ok', S.names[p] + ' est killer'];
+        } else if (o.self) lose(S, p, p, o);
+      } else if (S.killer[p]) {
+        var q = S.nums.findIndex(function (x, i) {
+          return x === s && !S.out[i];
+        });
+        if (q >= 0) {
+          st.kills++;
+          lose(S, q, p, o);
+        }
+      }
+    }
+  };
+  function play(g) {
+    var n = g.pids.length,
+      o = g.opts || {};
+    var S = {
+      n,
+      cur: 0,
+      turn: [],
+      last: Array(n).fill(null),
+      done: false,
+      winner: null,
+      msg: null,
+      out: Array(n).fill(false),
+      names: g.pids.map(function (id) {
+        return nameOf(id, g);
+      }),
+      st: g.pids.map(function () {
+        return {
+          darts: 0,
+          pts: 0,
+          t180: 0,
+          t140: 0,
+          t100: 0,
+          hiCo: 0,
+          coAtt: 0,
+          coHit: 0,
+          bestLeg: 0,
+          legDarts: 0,
+          marks: 0,
+          hits: 0,
+          kills: 0,
+          fin: 0,
+          t20: 0
+        };
+      })
+    };
+    var k = g.type === 'x501' || g.type === 'x301' ? 'x' : g.type;
+    if (k === 'x') {
+      S.start = g.type === 'x501' ? 501 : 301;
+      S.scores = Array(n).fill(S.start);
+      S.legs = Array(n).fill(0);
+      S.legStart = 0;
+      S.leg = 1;
+      S.ts = S.start;
+    }
+    if (k === 'cricket') {
+      S.marks = g.pids.map(function () {
+        return {
+          15: 0,
+          16: 0,
+          17: 0,
+          18: 0,
+          19: 0,
+          20: 0,
+          25: 0
+        };
+      });
+      S.pts = Array(n).fill(0);
+    }
+    if (k === 'atc') {
+      S.tg = _toConsumableArray(Array(20)).map(function (_, i) {
+        return i + 1;
+      });
+      if (o.bull) S.tg.push(25);
+      S.pos = Array(n).fill(0);
+    }
+    if (k === 'killer') {
+      S.nums = o.nums || pickNums(n);
+      S.lives = Array(n).fill(o.lives || 3);
+      S.killer = Array(n).fill(false);
+    }
+    if (!STEP[k]) return S;
+    var _iterator5 = _createForOfIteratorHelper(g.ev),
+      _step5;
+    try {
+      for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
+        var e = _step5.value;
+        if (S.done) break;
+        S.msg = null;
+        var s = Number(e[0]) || 0,
+          m = Number(e[1]) || 1,
+          p = S.cur;
+        S.st[p].darts++;
+        if (s === 20 && m === 3) S.st[p].t20++;
+        S.turn.push([s, m]);
+        STEP[k](S, o, p, s, m);
+        if (!S.done && S.turn.length >= 3 && S.cur === p) endTurn(S);
+      }
+    } catch (err) {
+      _iterator5.e(err);
+    } finally {
+      _iterator5.f();
+    }
+    if (!g.ev.length && n > 1) S.msg = ['ok', 'Ordre tiré au sort : ' + S.names.map(function (x, i) {
+      return i + 1 + '. ' + x;
+    }).join(', ')];
+    return S;
+  }
+
+  /* ---------- statistiques ---------- */
+  function computeStats() {
+    var A = {};
+    var ensure = function ensure(id) {
+      return A[id] || (A[id] = {
+        played: 0,
+        won: 0,
+        t20: 0,
+        byType: {},
+        x: {
+          darts: 0,
+          pts: 0,
+          t180: 0,
+          t140: 0,
+          t100: 0,
+          hiCo: 0,
+          coAtt: 0,
+          coHit: 0,
+          bestAvg: 0,
+          best501: 0,
+          best301: 0
+        },
+        c: {
+          darts: 0,
+          marks: 0,
+          best: 0
+        },
+        a: {
+          best: 0,
+          darts: 0,
+          hits: 0
+        },
+        k: {
+          kills: 0
+        },
+        h2h: {}
+      });
+    };
+    var _iterator6 = _createForOfIteratorHelper(games()),
+      _step6;
+    try {
+      var _loop = function _loop() {
+        var g = _step6.value;
+        var S;
+        try {
+          S = play(_objectSpread(_objectSpread({}, g), {}, {
+            ev: parseEv(g.ev)
+          }));
+        } catch (e) {
+          return 1; // continue
+        }
+        var multi = g.pids.length > 1;
+        g.pids.forEach(function (id, i) {
+          if (String(id).startsWith('guest:')) return;
+          var P = ensure(id),
+            st = S.st[i],
+            w = g.winner === id;
+          if (multi) {
+            P.played++;
+            if (w) P.won++;
+          }
+          P.t20 += st.t20;
+          var bt = P.byType[g.type] || (P.byType[g.type] = {
+            p: 0,
+            w: 0
+          });
+          bt.p++;
+          if (multi && w) bt.w++;
+          if (g.type === 'x501' || g.type === 'x301') {
+            var X = P.x;
+            X.darts += st.darts;
+            X.pts += st.pts;
+            X.t180 += st.t180;
+            X.t140 += st.t140;
+            X.t100 += st.t100;
+            X.hiCo = Math.max(X.hiCo, st.hiCo);
+            X.coAtt += st.coAtt;
+            X.coHit += st.coHit;
+            if (st.darts >= 9) {
+              var a = st.pts / st.darts * 3;
+              if (a > X.bestAvg) X.bestAvg = a;
+            }
+            var bk = g.type === 'x501' ? 'best501' : 'best301';
+            if (st.bestLeg && (!X[bk] || st.bestLeg < X[bk])) X[bk] = st.bestLeg;
+          }
+          if (g.type === 'cricket') {
+            P.c.darts += st.darts;
+            P.c.marks += st.marks;
+            if (st.darts >= 9) {
+              var r = st.marks / st.darts * 3;
+              if (r > P.c.best) P.c.best = r;
+            }
+          }
+          if (g.type === 'atc') {
+            P.a.darts += st.darts;
+            P.a.hits += st.hits;
+            if (st.fin && (!P.a.best || st.fin < P.a.best)) P.a.best = st.fin;
+          }
+          if (g.type === 'killer') P.k.kills += st.kills;
+          g.pids.forEach(function (oid, j) {
+            if (j === i || String(oid).startsWith('guest:')) return;
+            var H = P.h2h[oid] || (P.h2h[oid] = {
+              p: 0,
+              w: 0,
+              l: 0,
+              name: ''
+            });
+            H.p++;
+            if (w) H.w++;else if (g.winner === oid) H.l++;
+            H.name = nameOf(oid, g);
+          });
+        });
+      };
+      for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+        if (_loop()) continue;
+      }
+    } catch (err) {
+      _iterator6.e(err);
+    } finally {
+      _iterator6.f();
+    }
+    return A;
+  }
+
+  /* ---------- vues ---------- */
+  function topBar(t) {
+    var right = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : '';
+    return `<div class="top"><button class="btn ghost" data-a="home">Accueil</button><h1>${t}</h1>${right}</div>`;
+  }
+  function boardSvg() {
+    var O = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+    var P = function P(r, a) {
+      var t = a * Math.PI / 180;
+      return (r * Math.cos(t)).toFixed(2) + ' ' + (r * Math.sin(t)).toFixed(2);
+    };
+    var sg = function sg(r1, r2, a1, a2, f) {
+      return `<path fill="${f}" d="M${P(r1, a1)}L${P(r2, a1)}A${r2} ${r2} 0 0 1 ${P(r2, a2)}L${P(r1, a2)}A${r1} ${r1} 0 0 0 ${P(r1, a1)}Z"/>`;
+    };
+    var s = '';
+    O.forEach(function (n, i) {
+      var c = -90 + i * 18,
+        a1 = c - 9,
+        a2 = c + 9,
+        ev = i % 2 === 0,
+        dk = ev ? '#17191b' : '#e8d9b8',
+        cl = ev ? '#d42f37' : '#13965a';
+      s += sg(16, 97, a1, a2, dk) + sg(97, 107, a1, a2, cl) + sg(107, 160, a1, a2, dk) + sg(160, 170, a1, a2, cl);
+      s += `<text x="${(198 * Math.cos(c * Math.PI / 180)).toFixed(1)}" y="${(198 * Math.sin(c * Math.PI / 180)).toFixed(1)}" fill="#f2eee4" font-family="Barlow Condensed" font-weight="700" font-size="26" text-anchor="middle" dominant-baseline="central">${n}</text>`;
+    });
+    return `<svg class="board" viewBox="-235 -235 470 470" role="img" aria-label="Cible de fléchettes"><defs><radialGradient id="lt" cx="32%" cy="28%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs><circle r="230" fill="#0b0c0d"/><circle r="226" fill="none" stroke="#2c3236" stroke-width="5"/><g stroke="#9aa0a4" stroke-width=".8">${s}</g><circle r="16" fill="#13965a" stroke="#9aa0a4" stroke-width=".8"/><circle r="6.4" fill="#d42f37"/><circle r="230" fill="url(#lt)"/></svg>`;
+  }
+  function renderHome() {
+    var _TYPES$cur$type;
+    var G = games();
+    return `<div class="wrap"><div class="home">${boardSvg()}<div class="menu"><h1>WebéDarts</h1><p class="status">Données enregistrées sur cette tablette</p>
+  ${cur ? `<button class="mbtn pri" data-a="resume">Reprendre la partie<small>${esc(((_TYPES$cur$type = TYPES[cur.type]) === null || _TYPES$cur$type === void 0 ? void 0 : _TYPES$cur$type.n) || '')} · ${cur.pids.length} joueur(s)</small></button>` : ''}
+  <button class="mbtn ${cur ? '' : 'pri'}" data-a="new">Nouvelle partie<small>501, 301, Cricket, Horloge, Killer</small></button>
+  <button class="mbtn" data-a="players">Joueurs<small>${PL.length} profil(s)</small></button>
+  <button class="mbtn" data-a="stats">Statistiques<small>Par joueur</small></button>
+  <button class="mbtn" data-a="hist">Historique<small>${G.length} partie(s)</small></button>
+  <button class="mbtn" data-a="backup">Sauvegarde<small>Exporter ou restaurer les données</small></button></div></div></div>`;
+  }
+  function renderBackup() {
+    var data = JSON.stringify({
+      app: 'webedarts',
+      v: 1,
+      players: players(),
+      games: games()
+    });
+    return `<div class="wrap">${topBar('Sauvegarde')}<div class="card"><h2>Exporter</h2><p class="rules">Les données ne sont enregistrées que sur cette tablette. Pour en garder une copie : touchez « Tout sélectionner », puis Copier, et collez le texte dans une note ou un mail. À refaire de temps en temps.</p><textarea id="exp" class="ta">${esc(data)}</textarea><div class="row"><button class="btn" data-a="selexp">Tout sélectionner</button></div></div>
+  <div class="card" style="margin-top:16px"><h2>Restaurer</h2><p class="rules">Collez ici une sauvegarde. Les joueurs et les parties qu'elle contient sont ajoutés à ceux de la tablette ; rien n'est effacé.</p><textarea id="imp" class="ta" placeholder="Coller la sauvegarde ici"></textarea><div class="row"><button class="btn pri" data-a="import">Restaurer</button></div></div></div>`;
+  }
+  function renderPlayers() {
+    var cnt = {};
+    var _iterator7 = _createForOfIteratorHelper(games()),
+      _step7;
+    try {
+      for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
+        var g = _step7.value;
+        var _iterator8 = _createForOfIteratorHelper(g.pids),
+          _step8;
+        try {
+          for (_iterator8.s(); !(_step8 = _iterator8.n()).done;) {
+            var id = _step8.value;
+            cnt[id] = (cnt[id] || 0) + 1;
+          }
+        } catch (err) {
+          _iterator8.e(err);
+        } finally {
+          _iterator8.f();
+        }
+      }
+    } catch (err) {
+      _iterator7.e(err);
+    } finally {
+      _iterator7.f();
+    }
+    return `<div class="wrap">${topBar('Joueurs', '<button class="btn pri" data-a="addp">Ajouter un joueur</button>')}<div class="grid">${PL.length ? PL.map(function (p) {
+      return `<button class="card pc" data-a="editp" data-v="${esc(p.id)}">${av(p.id, null, 'l')}<div><b>${esc(p.name)}</b><span>${cnt[p.id] || 0} partie(s)</span></div></button>`;
+    }).join('') : '<p class="empty">Aucun joueur pour l’instant. Ajoutez le profil de chacun, avec sa photo.</p>'}</div></div>`;
+  }
+  function renderEdit() {
+    var e = edit;
+    return `<div class="wrap">${topBar(e.id ? 'Modifier le joueur' : 'Nouveau joueur')}<div class="form card">
+  <div class="photo">${e.photo ? `<span class="av xl"><img alt="" src="${esc(e.photo)}"></span>` : `<span class="av xl" style="background:#3a4348">${esc(initials(e.name || '?'))}</span>`}
+  <div class="row"><label class="btn" for="ph">${e.photo ? 'Reprendre la photo' : 'Prendre une photo'}</label>${e.photo ? '<button class="btn ghost" data-a="rmphoto">Retirer</button>' : ''}</div>
+  <input id="ph" class="vh" type="file" accept="image/*" capture="user"></div>
+  <div class="field"><label for="pname">Nom</label><input id="pname" type="text" maxlength="24" value="${esc(e.name)}" autocomplete="off"></div>
+  <div class="row"><button class="btn pri" data-a="savep">Enregistrer</button><button class="btn ghost" data-a="players">Annuler</button>${e.id ? '<button class="btn dng" data-a="delp">Supprimer</button>' : ''}</div></div></div>`;
+  }
+  function renderSetup() {
+    var s = setup,
+      o = s.opts,
+      gx = {
+        names: s.guests
+      };
+    var seg = function seg(k, vals) {
+      return `<div class="seg">${vals.map(function (_ref2) {
+        var _ref3 = _slicedToArray(_ref2, 2),
+          v = _ref3[0],
+          l = _ref3[1];
+        return `<button class="${o[k] === v ? 'on' : ''}" data-a="opt" data-v="${k}:${v}">${l}</button>`;
+      }).join('')}</div>`;
+    };
+    var opts = '';
+    if (s.type[0] === 'x') opts = `<div class="row"><span class="lbl">Sortie</span>${seg('dout', [[true, 'Double'], [false, 'Simple']])}<span class="lbl">Manches à gagner</span>${seg('legs', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']])}</div>`;
+    if (s.type === 'atc') opts = `<div class="row"><span class="lbl">Finir par le bull</span>${seg('bull', [[true, 'Oui'], [false, 'Non']])}<span class="lbl">Double et triple font avancer de 2 et 3 cases</span>${seg('mult', [[false, 'Non'], [true, 'Oui']])}</div>`;
+    if (s.type === 'killer') opts = `<div class="row"><span class="lbl">Vies</span>${seg('lives', [[3, '3'], [5, '5']])}<span class="lbl">Un killer qui touche son propre double perd une vie</span>${seg('self', [[true, 'Oui'], [false, 'Non']])}</div>`;
+    var pick = function pick(id, name, g) {
+      var k = s.pids.indexOf(id);
+      return `<button class="pick ${k >= 0 ? 'on' : ''}" data-a="pick" data-v="${esc(id)}">${av(id, g)}<b>${esc(name)}</b>${k >= 0 ? '<span class="ord">✓</span>' : ''}</button>`;
+    };
+    var T = TYPES[s.type];
+    return `<div class="wrap">${topBar('Nouvelle partie')}
+  <div class="sec"><h2>Jeu</h2><div class="types">${Object.entries(TYPES).map(function (_ref4) {
+      var _ref5 = _slicedToArray(_ref4, 2),
+        k = _ref5[0],
+        t = _ref5[1];
+      return `<button class="opt ${s.type === k ? 'on' : ''}" data-a="type" data-v="${k}"><b>${t.n}</b><span>${t.d}</span></button>`;
+    }).join('')}</div></div>
+  <div class="sec"><h2>Options</h2>${opts || '<p class="lbl">Aucune option pour ce jeu.</p>'}<p class="rules">${RULES[s.type[0] === 'x' ? 'x' : s.type]}</p></div>
+  <div class="sec"><h2>Joueurs</h2><p class="rules" style="margin:0 0 12px">L'ordre de passage est tiré au sort au lancement de la partie.</p>${PL.length || Object.keys(s.guests).length ? `<div class="picks">${PL.map(function (p) {
+      return pick(p.id, p.name, null);
+    }).join('')}${Object.keys(s.guests).map(function (id) {
+      return pick(id, s.guests[id] + ' (invité)', gx);
+    }).join('')}</div>` : '<p class="empty">Aucun profil enregistré. Créez les joueurs dans « Joueurs » ou ajoutez un invité.</p>'}
+  <div class="guest"><input id="gname" type="text" maxlength="24" placeholder="Nom d'un invité" value="${esc(s.gname || '')}" autocomplete="off"><button class="btn" data-a="guest">Ajouter</button></div></div>
+  <div class="bar"><span class="lbl">${s.pids.length} joueur(s) sélectionné(s)${T.min > 1 ? ' · minimum 2' : ''}</span><button class="btn pri" data-a="start">Lancer la partie</button></div></div>`;
+  }
+  function mark(n) {
+    if (!n) return '';
+    var p = '<path d="M7 25 25 7"/>',
+      x = n >= 2 ? '<path d="M7 7 25 25"/>' : '',
+      c = n >= 3 ? '<circle cx="16" cy="16" r="13.5"/>' : '';
+    return `<svg class="${n >= 3 ? 'full' : ''}" viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round">${p}${x}${c}</svg>`;
+  }
+  function summary(g, S, i) {
+    var st = S.st[i];
+    if (g.type[0] === 'x') return `Moy. ${st.darts ? (st.pts / st.darts * 3).toFixed(1) : '–'} · ${st.darts} fléchettes${g.opts.legs > 1 ? ` · ${S.legs[i]} manche(s)` : ''}`;
+    if (g.type === 'cricket') return `${S.pts[i]} pts · ${st.darts ? (st.marks / st.darts * 3).toFixed(2) : '–'} marques par volée`;
+    if (g.type === 'atc') {
+      var t = S.tg[S.pos[i]];
+      return st.fin ? `Fini en ${st.fin} fléchettes` : `Arrêté au ${t === 25 ? 'bull' : t}`;
+    }
+    return `${st.kills} vie(s) retirée(s)`;
+  }
+  function renderGame() {
+    var land = innerWidth > innerHeight && innerWidth > 760,
+      kh = land ? Math.max(56, Math.floor((innerHeight - 250) / 4)) : 60;
+    var g = cur,
+      S = play(g),
+      n = g.pids.length,
+      left = 3 - S.turn.length,
+      x = g.type[0] === 'x';
+    var board = '';
+    if (g.type === 'cricket') {
+      board = `<table class="ct"><thead><tr><th></th>${g.pids.map(function (id, i) {
+        return `<th class="${i === S.cur && !S.done ? 'cur' : ''}">${av(id, g)}<div class="tn">${esc(S.names[i])}</div></th>`;
+      }).join('')}</tr></thead><tbody>${CR.map(function (c) {
+        return `<tr><td class="n ${S.marks.every(function (m) {
+          return m[c] >= 3;
+        }) ? 'closed' : ''}">${c === 25 ? 'B' : c}</td>${S.marks.map(function (m) {
+          return `<td>${mark(m[c])}</td>`;
+        }).join('')}</tr>`;
+      }).join('')}<tr class="pts"><td class="n">Pts</td>${S.pts.map(function (p) {
+        return `<td>${p}</td>`;
+      }).join('')}</tr></tbody></table>
+    <div class="turn"><span class="lbl">Volée en cours</span>${S.turn.map(function (d) {
+        return `<span class="chip">${dl(d)}</span>`;
+      }).join('')}</div>`;
+    } else board = g.pids.map(function (id, i) {
+      var st = S.st[i],
+        isC = i === S.cur && !S.done,
+        td = isC ? S.turn : S.last[i] ? S.last[i].d : [];
+      var sub = '',
+        big = '',
+        info = td.map(function (d) {
+          return `<span class="chip">${dl(d)}</span>`;
+        }).join('');
+      if (x) {
+        sub = `Moy. ${st.darts ? (st.pts / st.darts * 3).toFixed(1) : '–'}` + (g.opts.legs > 1 ? ` · Manches ${S.legs[i]}/${g.opts.legs}` : '');
+        big = S.scores[i];
+        if (td.length) info += !isC && S.last[i] && S.last[i].bust ? '<span class="chip bust">Bust</span>' : `<span class="chip tot">= ${td.reduce(function (a, d) {
+          return a + d[0] * d[1];
+        }, 0)}</span>`;
+        if (isC && g.opts.dout) {
+          var co = checkout(S.scores[i], left);
+          if (co) info += `<span class="lbl">Finir</span>${co.map(function (d) {
+            return `<span class="chip co">${dl(d)}</span>`;
+          }).join('')}`;
+        }
+      } else if (g.type === 'atc') {
+        var t = S.tg[S.pos[i]];
+        big = t === undefined ? 'Fini' : t === 25 ? 'Bull' : t;
+        sub = `${st.darts} fl. · ${st.darts ? Math.round(st.hits / st.darts * 100) : 0} % de réussite`;
+        info = `<span class="prog"><i style="width:${(S.pos[i] / S.tg.length * 100).toFixed(1)}%"></i></span>` + info;
+      } else {
+        big = S.nums[i];
+        sub = S.out[i] ? 'Éliminé' : `<span class="lives">${'●'.repeat(Math.max(0, S.lives[i]))}${'○'.repeat(Math.max(0, (g.opts.lives || 3) - S.lives[i]))}</span>${S.killer[i] ? ' · <span class="kl">Killer</span>' : ''}`;
+      }
+      return `<div class="pl ${isC ? 'cur' : ''} ${S.out[i] ? 'out' : ''}">${av(id, g, 'l')}<div><div class="nm">${esc(S.names[i])}</div><div class="sub">${sub}</div></div><div class="big">${esc(big)}</div><div class="info">${info}</div></div>`;
+    }).join('');
+    var hl = new Set();
+    if (g.type === 'cricket') CR.forEach(function (c) {
+      return hl.add(c);
+    });
+    if (g.type === 'atc' && !S.done) {
+      var t = S.tg[S.pos[S.cur]];
+      if (t) hl.add(t);
+    }
+    if (g.type === 'killer' && !S.done) {
+      if (!S.killer[S.cur]) hl.add(S.nums[S.cur]);else S.nums.forEach(function (v, i) {
+        if (i !== S.cur && !S.out[i]) hl.add(v);
+      });
+    }
+    var title = TYPES[g.type].n + (x ? ` · Manche ${S.leg}${g.opts.legs > 1 && n > 1 ? ', ' + esc(S.names[S.legStart]) + ' engage' : ''} · sortie ${g.opts.dout ? 'double' : 'simple'}` : '');
+    var done = S.done ? `<div class="ov"><div class="dlg">${av(g.pids[S.winner], g, 'xl')}<h2>${n > 1 ? esc(S.names[S.winner]) + ' gagne' : 'Partie terminée'}</h2><div class="sumr">${g.pids.map(function (id, i) {
+      return `<div><span>${esc(S.names[i])}</span><span>${summary(g, S, i)}</span></div>`;
+    }).join('')}</div><div class="row c"><button class="btn" data-a="undo">Annuler la dernière fléchette</button><button class="btn pri" data-a="save">Enregistrer la partie</button></div></div></div>` : '';
+    return `<div class="game ${land ? 'land' : ''}" style="height:${innerHeight}px"><div class="gl ${n > 4 ? 'many' : ''}"><div class="ghead"><h2>${title}</h2><button class="btn sm" data-a="gohome">Accueil</button><button class="btn sm dng" data-a="abandon">Abandonner</button></div>
+  ${S.msg ? `<div class="msg ${S.msg[0]}">${esc(S.msg[1])}</div>` : ''}${board}</div>
+  <div class="kp"><div class="who">${S.done ? 'Partie terminée' : `À <b>${esc(S.names[S.cur])}</b> · fléchette ${S.turn.length + 1} sur 3`}</div>
+  <div class="mods"><button class="k s ${mod === 1 ? 'on' : ''}" data-a="mod" data-v="1">Simple</button><button class="k d ${mod === 2 ? 'on' : ''}" data-a="mod" data-v="2">Double</button><button class="k t ${mod === 3 ? 'on' : ''}" data-a="mod" data-v="3">Triple</button></div>
+  <div class="nums">${_toConsumableArray(Array(20)).map(function (_, i) {
+      return `<button class="k ${hl.has(i + 1) ? 'hl' : ''}" style="height:${kh}px" data-a="k" data-v="${i + 1}">${i + 1}</button>`;
+    }).join('')}</div>
+  <div class="kb"><button class="k ${hl.has(25) ? 'hl' : ''} ${mod === 3 ? 'dim' : ''}" data-a="k" data-v="25">${mod === 2 ? 'Bull 50' : 'Bull 25'}</button><button class="k miss" data-a="miss">Raté</button><button class="k" data-a="undo">Annuler</button></div></div></div>${done}`;
+  }
+  function renderAfter() {
+    var g = lastGame;
+    if (!g) return renderHome();
+    var S = play(_objectSpread(_objectSpread({}, g), {}, {
+      ev: parseEv(g.ev)
+    }));
+    var wi = g.pids.indexOf(g.winner);
+    return `<div class="wrap"><div class="dlg" style="margin:8vh auto">${av(g.winner, g, 'xl')}<h2>${g.pids.length > 1 ? esc(nameOf(g.winner, g)) + ' gagne' : 'Partie terminée'}</h2><p>${esc(TYPES[g.type].n)} enregistrée dans l'historique.</p>
+  <div class="sumr">${g.pids.map(function (id, i) {
+      return `<div><span>${i === wi && g.pids.length > 1 ? '<b>' + esc(nameOf(id, g)) + '</b>' : esc(nameOf(id, g))}</span><span>${summary(g, S, i)}</span></div>`;
+    }).join('')}</div>
+  <div class="row c"><button class="btn pri" data-a="rematch">Revanche</button><button class="btn" data-a="new">Nouvelle partie</button><button class="btn ghost" data-a="home">Accueil</button></div></div></div>`;
+  }
+  function renderStats() {
+    var _PL$;
+    var A = computeStats();
+    if (!statPid || !pById(statPid)) statPid = ((_PL$ = PL[0]) === null || _PL$ === void 0 ? void 0 : _PL$.id) || null;
+    var k = function k(v, l) {
+        return `<div class="kpi"><b class="num">${v}</b><span>${l}</span></div>`;
+      },
+      pc = function pc(a, b) {
+        return b ? Math.round(a / b * 100) + ' %' : '–';
+      };
+    var body = '';
+    var P = statPid && A[statPid];
+    if (!PL.length) body = '<p class="empty">Ajoutez des joueurs pour voir leurs statistiques.</p>';else if (!P) body = `<div class="phead">${av(statPid, null, 'xl')}<h2>${esc(nameOf(statPid))}</h2></div><p class="empty">Aucune partie enregistrée pour ce joueur.</p>`;else {
+      body += `<div class="phead">${av(statPid, null, 'xl')}<h2>${esc(nameOf(statPid))}</h2></div>`;
+      body += `<div class="sec"><h2>Général</h2><div class="kpis">${k(P.played, 'Parties à plusieurs')}${k(P.won, 'Victoires')}${k(P.played - P.won, 'Défaites')}${k(pc(P.won, P.played), 'Taux de victoire')}${k(P.t20, 'Triples 20 touchés, tous jeux confondus')}</div></div>`;
+      if (P.byType.x501 || P.byType.x301) {
+        var X = P.x;
+        body += `<div class="sec"><h2>501 et 301</h2><div class="kpis">${k(X.darts ? (X.pts / X.darts * 3).toFixed(1) : '–', 'Moyenne par volée de 3')}${k(X.bestAvg ? X.bestAvg.toFixed(1) : '–', 'Meilleure moyenne sur une partie')}${k(X.t180, '180')}${k(X.t140, 'Volées de 140 à 179')}${k(X.t100, 'Volées de 100 à 139')}${k(X.hiCo || '–', 'Plus haute finition')}${k(pc(X.coHit, X.coAtt), `Doubles de sortie réussis (${X.coHit} sur ${X.coAtt})`)}${k(X.best501 || '–', 'Manche de 501 la plus courte, en fléchettes')}${X.best301 ? k(X.best301, 'Manche de 301 la plus courte, en fléchettes') : ''}</div></div>`;
+      }
+      if (P.byType.cricket) {
+        var C = P.c;
+        body += `<div class="sec"><h2>Cricket</h2><div class="kpis">${k(C.darts ? (C.marks / C.darts * 3).toFixed(2) : '–', 'Marques par volée')}${k(C.best ? C.best.toFixed(2) : '–', 'Meilleure partie, marques par volée')}</div></div>`;
+      }
+      if (P.byType.atc) {
+        var T = P.a;
+        body += `<div class="sec"><h2>Tour de l'horloge</h2><div class="kpis">${k(T.best || '–', 'Record, en fléchettes')}${k(pc(T.hits, T.darts), 'Fléchettes sur la bonne cible')}</div></div>`;
+      }
+      if (P.byType.killer) body += `<div class="sec"><h2>Killer</h2><div class="kpis">${k(P.k.kills, 'Vies retirées aux adversaires')}</div></div>`;
+      body += `<div class="sec"><h2>Par jeu</h2><table class="t stack"><thead><tr><th>Jeu</th><th class="r">Parties</th><th class="r">Victoires</th></tr></thead><tbody>${Object.keys(TYPES).filter(function (t) {
+        return P.byType[t];
+      }).map(function (t) {
+        return `<tr><td>${TYPES[t].n}</td><td class="r">${P.byType[t].p}</td><td class="r">${P.byType[t].w}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+      var H = Object.values(P.h2h).sort(function (a, b) {
+        return b.p - a.p;
+      });
+      if (H.length) body += `<div class="sec"><h2>Face-à-face</h2><table class="t stack"><thead><tr><th>Adversaire</th><th class="r">Parties ensemble</th><th class="r">Gagnées</th><th class="r">Perdues contre lui</th></tr></thead><tbody>${H.map(function (h) {
+        return `<tr><td>${esc(h.name)}</td><td class="r">${h.p}</td><td class="r">${h.w}</td><td class="r">${h.l}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+    }
+    return `<div class="wrap">${topBar('Statistiques')}<div class="chips">${PL.map(function (p) {
+      return `<button class="chipbtn ${p.id === statPid ? 'on' : ''}" data-a="sp" data-v="${esc(p.id)}">${av(p.id)}<span>${esc(p.name)}</span></button>`;
+    }).join('')}</div>${body}</div>`;
+  }
+  function renderHist() {
+    var G = games();
+    return `<div class="wrap">${topBar('Historique')}${G.length ? `<table class="t stack"><thead><tr><th>Date</th><th>Jeu</th><th>Joueurs (vainqueur en gras)</th><th class="r"></th></tr></thead><tbody>${G.map(function (g) {
+      var _TYPES$g$type;
+      return `<tr><td>${fmtDate(g.end)}</td><td>${esc(((_TYPES$g$type = TYPES[g.type]) === null || _TYPES$g$type === void 0 ? void 0 : _TYPES$g$type.n) || '')}</td><td>${g.pids.map(function (id) {
+        return id === g.winner && g.pids.length > 1 ? `<b>${esc(nameOf(id, g))}</b>` : esc(nameOf(id, g));
+      }).join(', ')}</td><td class="r"><button class="btn ghost sm" data-a="hdel" data-v="${esc(g.id)}">Supprimer</button></td></tr>`;
+    }).join('')}</tbody></table>` : '<p class="empty">Aucune partie enregistrée.</p>'}</div>`;
+  }
+  var ASK = {
+    delp: "Supprimer ce joueur ? Ses parties restent dans l'historique.",
+    hdel: 'Supprimer cette partie ? Les statistiques seront recalculées sans elle.',
+    abandon: 'Abandonner la partie en cours ? Elle ne sera pas enregistrée.',
+    replace: 'Une partie est en cours. L’abandonner pour en lancer une nouvelle ?'
+  };
+  function render() {
+    PL = players();
+    if (view === 'game' && !cur) view = 'home';
+    var V = {
+      backup: renderBackup,
+      home: renderHome,
+      players: renderPlayers,
+      edit: renderEdit,
+      setup: renderSetup,
+      game: renderGame,
+      after: renderAfter,
+      stats: renderStats,
+      hist: renderHist
+    }[view] || renderHome;
+    var h;
+    try {
+      h = V();
+    } catch (e) {
+      console.error(e);
+      view = 'home';
+      h = renderHome();
+    }
+    app.innerHTML = h + (ask ? `<div class="ov"><div class="dlg"><p style="color:var(--ink);font-size:19px">${ASK[ask.k]}</p><div class="row c"><button class="btn ghost" data-a="no">Non</button><button class="btn dng" data-a="yes">Oui</button></div></div></div>` : '');
+  }
+  function refresh() {
+    if (view !== 'edit') render();
+  }
+  window.addEventListener('resize', function () {
+    if (view === 'game') render();
+  });
+
+  /* ---------- actions ---------- */
+  function newSetup() {
+    var sv = LS.get('fl.setup', null);
+    setup = {
+      type: (sv === null || sv === void 0 ? void 0 : sv.type) || 'x501',
+      opts: Object.assign({
+        dout: true,
+        legs: 1,
+        bull: true,
+        mult: false,
+        lives: 3,
+        self: true
+      }, (sv === null || sv === void 0 ? void 0 : sv.opts) || {}),
+      pids: [],
+      guests: {},
+      gname: ''
+    };
+    view = 'setup';
+  }
+  function start() {
+    var s = setup,
+      T = TYPES[s.type];
+    if (s.pids.length < T.min) {
+      toast('Choisissez au moins ' + T.min + ' joueur' + (T.min > 1 ? 's' : ''));
+      return;
+    }
+    if (s.pids.length > 8) {
+      toast('8 joueurs maximum');
+      return;
+    }
+    var o = s.opts;
+    var opts = {};
+    if (s.type[0] === 'x') opts = {
+      dout: o.dout,
+      legs: o.legs
+    };
+    if (s.type === 'atc') opts = {
+      bull: o.bull,
+      mult: o.mult
+    };
+    if (s.type === 'killer') opts = {
+      lives: o.lives,
+      self: o.self,
+      nums: pickNums(s.pids.length)
+    };
+    var names = {};
+    s.pids.forEach(function (id) {
+      names[id] = s.guests[id] || nameOf(id);
+    });
+    var order = s.pids.slice();
+    for (var _i4 = order.length - 1; _i4 > 0; _i4--) {
+      var j = Math.floor(Math.random() * (_i4 + 1));
+      var _ref6 = [order[j], order[_i4]];
+      order[_i4] = _ref6[0];
+      order[j] = _ref6[1];
+    }
+    cur = {
+      id: uid(),
+      type: s.type,
+      opts,
+      pids: order,
+      names,
+      ev: [],
+      start: Date.now()
+    };
+    LS.set('fl.setup', {
+      type: s.type,
+      opts: s.opts
+    });
+    saveCur();
+    mod = 1;
+    view = 'game';
+    wake();
+  }
+  function wake() {
+    try {
+      navigator.wakeLock && navigator.wakeLock.request('screen').catch(function () {});
+    } catch (e) {}
+  }
+  function dart(s, m) {
+    if (!cur) return;
+    if (play(cur).done) return;
+    if (s === 25 && m === 3) {
+      toast('Pas de triple au bull');
+      return;
+    }
+    cur.ev.push([s, m]);
+    mod = 1;
+    saveCur();
+  }
+  function saveGame() {
+    var g = cur,
+      S = play(g);
+    if (!S.done) return;
+    var names = {};
+    g.pids.forEach(function (id) {
+      return names[id] = nameOf(id, g);
+    });
+    var doc = {
+      type: g.type,
+      opts: g.opts,
+      pids: g.pids,
+      names,
+      winner: g.pids[S.winner],
+      start: g.start,
+      end: Date.now(),
+      ev: g.ev.map(function (e) {
+        return e[0] + '.' + e[1];
+      }).join(',')
+    };
+    write('games', g.id, doc);
+    lastGame = _objectSpread(_objectSpread({}, doc), {}, {
+      id: g.id
+    });
+    cur = null;
+    saveCur();
+    view = 'after';
+    toast('Partie enregistrée');
+  }
+  function rematch() {
+    var g = lastGame;
+    if (!g) return;
+    var pids = g.pids.slice(1).concat(g.pids[0]);
+    var opts = _objectSpread({}, g.opts);
+    if (g.type === 'killer') opts.nums = pickNums(pids.length);
+    cur = {
+      id: uid(),
+      type: g.type,
+      opts,
+      pids,
+      names: g.names || {},
+      ev: [],
+      start: Date.now()
+    };
+    saveCur();
+    mod = 1;
+    view = 'game';
+    wake();
+  }
+  function act(a, v) {
+    switch (a) {
+      case 'home':
+        view = 'home';
+        break;
+      case 'resume':
+        view = 'game';
+        wake();
+        break;
+      case 'new':
+        if (cur) {
+          ask = {
+            k: 'replace'
+          };
+          break;
+        }
+        newSetup();
+        break;
+      case 'players':
+        edit = null;
+        view = 'players';
+        break;
+      case 'stats':
+        view = 'stats';
+        break;
+      case 'hist':
+        view = 'hist';
+        break;
+      case 'backup':
+        view = 'backup';
+        break;
+      case 'selexp':
+        {
+          var t = document.getElementById('exp');
+          if (t) {
+            t.focus();
+            t.setSelectionRange(0, t.value.length);
+          }
+          return;
+        }
+      case 'import':
+        {
+          var _t = document.getElementById('imp');
+          var d = null;
+          try {
+            d = JSON.parse(_t.value);
+          } catch (e) {}
+          if (!d || !Array.isArray(d.players) || !Array.isArray(d.games)) {
+            toast('Sauvegarde illisible');
+            return;
+          }
+          var np = 0,
+            ng = 0;
+          d.players.forEach(function (p) {
+            if (p && typeof p.id === 'string' && typeof p.name === 'string') {
+              write('players', p.id, {
+                name: p.name.slice(0, 24),
+                photo: typeof p.photo === 'string' && p.photo.indexOf('data:image/') === 0 ? p.photo : '',
+                created: Number(p.created) || Date.now()
+              });
+              np++;
+            }
+          });
+          d.games.forEach(function (g) {
+            if (g && typeof g.id === 'string' && Array.isArray(g.pids) && TYPES[g.type]) {
+              var c = Object.assign({}, g);
+              delete c.id;
+              write('games', g.id, c);
+              ng++;
+            }
+          });
+          toast(np + ' joueur(s) et ' + ng + ' partie(s) restaurés');
+          view = 'home';
+          break;
+        }
+      case 'addp':
+        edit = {
+          id: null,
+          name: '',
+          photo: ''
+        };
+        view = 'edit';
+        break;
+      case 'editp':
+        {
+          var p = pById(v);
+          if (!p) return;
+          edit = {
+            id: p.id,
+            name: p.name,
+            photo: p.photo || '',
+            created: p.created
+          };
+          view = 'edit';
+          break;
+        }
+      case 'rmphoto':
+        edit.photo = '';
+        break;
+      case 'savep':
+        {
+          var n = (edit.name || '').trim().slice(0, 24);
+          if (!n) {
+            toast('Indiquez un nom');
+            return;
+          }
+          write('players', edit.id || uid(), {
+            name: n,
+            photo: edit.photo || '',
+            created: edit.created || Date.now()
+          });
+          edit = null;
+          view = 'players';
+          break;
+        }
+      case 'delp':
+        ask = {
+          k: 'delp',
+          id: edit.id
+        };
+        break;
+      case 'no':
+        ask = null;
+        break;
+      case 'yes':
+        {
+          var q = ask;
+          ask = null;
+          if (q.k === 'delp') {
+            write('players', q.id, null);
+            edit = null;
+            view = 'players';
+          }
+          if (q.k === 'hdel') write('games', q.id, null);
+          if (q.k === 'abandon') {
+            cur = null;
+            saveCur();
+            view = 'home';
+          }
+          if (q.k === 'replace') {
+            cur = null;
+            saveCur();
+            newSetup();
+          }
+          break;
+        }
+      case 'type':
+        setup.type = v;
+        break;
+      case 'opt':
+        {
+          var _i5 = v.indexOf(':'),
+            key = v.slice(0, _i5),
+            val = v.slice(_i5 + 1);
+          setup.opts[key] = val === 'true' ? true : val === 'false' ? false : Number(val);
+          break;
+        }
+      case 'pick':
+        {
+          var _i6 = setup.pids.indexOf(v);
+          if (_i6 >= 0) setup.pids.splice(_i6, 1);else setup.pids.push(v);
+          break;
+        }
+      case 'guest':
+        {
+          var _n = (setup.gname || '').trim().slice(0, 24);
+          if (!_n) {
+            toast("Indiquez le nom de l'invité");
+            return;
+          }
+          var id = 'guest:' + uid();
+          setup.guests[id] = _n;
+          setup.pids.push(id);
+          setup.gname = '';
+          break;
+        }
+      case 'shuffle':
+        {
+          var _p = setup.pids;
+          for (var _i7 = _p.length - 1; _i7 > 0; _i7--) {
+            var j = Math.floor(Math.random() * (_i7 + 1));
+            var _ref7 = [_p[j], _p[_i7]];
+            _p[_i7] = _ref7[0];
+            _p[j] = _ref7[1];
+          }
+          break;
+        }
+      case 'start':
+        start();
+        break;
+      case 'mod':
+        {
+          var m = Number(v);
+          mod = mod === m && m !== 1 ? 1 : m;
+          break;
+        }
+      case 'k':
+        dart(Number(v), mod);
+        break;
+      case 'miss':
+        dart(0, 1);
+        break;
+      case 'undo':
+        if (cur && cur.ev.length) {
+          cur.ev.pop();
+          mod = 1;
+          saveCur();
+        }
+        break;
+      case 'gohome':
+        view = 'home';
+        break;
+      case 'abandon':
+        ask = {
+          k: 'abandon'
+        };
+        break;
+      case 'save':
+        saveGame();
+        break;
+      case 'rematch':
+        rematch();
+        break;
+      case 'sp':
+        statPid = v;
+        break;
+      case 'hdel':
+        ask = {
+          k: 'hdel',
+          id: v
+        };
+        break;
+      default:
+        return;
+    }
+    render();
+    if (a !== 'k' && a !== 'miss' && a !== 'undo' && a !== 'mod' && a !== 'sp') window.scrollTo(0, 0);
+  }
+  function readPhoto(file) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onerror = rej;
+      r.onload = function () {
+        var im = new Image();
+        im.onerror = rej;
+        im.onload = function () {
+          var c = document.createElement('canvas'),
+            S = 220;
+          c.width = c.height = S;
+          var k = Math.min(im.width, im.height);
+          c.getContext('2d').drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, S, S);
+          res(c.toDataURL('image/jpeg', .8));
+        };
+        im.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]');
+    if (b) act(b.dataset.a, b.dataset.v);
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'pname' && edit) edit.name = e.target.value;
+    if (e.target.id === 'gname' && setup) setup.gname = e.target.value;
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.keyCode === 13 || e.key === 'Enter') && e.target.id === 'gname') act('guest');
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'ph' && edit && e.target.files && e.target.files[0]) {
+      readPhoto(e.target.files[0]).then(function (p) {
+        edit.photo = p;
+        render();
+      }, function () {
+        return toast('Photo illisible');
+      });
+    }
+  });
+  render();
+})();
+
+</script>
+</body></html>
