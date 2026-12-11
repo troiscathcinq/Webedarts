@@ -1629,7 +1629,72 @@ if (!Object.values) Object.values = function (o) {
     } catch (e) {}
     return AC;
   }
+  function wav(f, len) {
+    var sr = 22050,
+      n = Math.floor(sr * len),
+      buf = new ArrayBuffer(44 + n * 2),
+      v = new DataView(buf),
+      w = function w(o, t) {
+        for (var _i8 = 0; _i8 < t.length; _i8++) v.setUint8(o + _i8, t.charCodeAt(_i8));
+      };
+    w(0, 'RIFF');
+    v.setUint32(4, 36 + n * 2, true);
+    w(8, 'WAVE');
+    w(12, 'fmt ');
+    v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true);
+    v.setUint32(28, sr * 2, true);
+    v.setUint16(32, 2, true);
+    v.setUint16(34, 16, true);
+    w(36, 'data');
+    v.setUint32(40, n * 2, true);
+    for (var _i9 = 0; _i9 < n; _i9++) {
+      var env = Math.min(1, _i9 / 60) * Math.max(0, 1 - _i9 / n);
+      v.setInt16(44 + _i9 * 2, Math.round(Math.sin(2 * Math.PI * f * _i9 / sr) * env * 0.4 * 32767), true);
+    }
+    var u = new Uint8Array(buf);
+    var t = '';
+    for (var _i0 = 0; _i0 < u.length; _i0++) t += String.fromCharCode(u[_i0]);
+    return 'data:audio/wav;base64,' + btoa(t);
+  }
+  var SND = {};
+  function snd(f, len) {
+    var k = f + '_' + len;
+    var a = SND[k];
+    if (!a) {
+      a = SND[k] = new Audio(wav(f, len));
+      a.preload = 'auto';
+    }
+    try {
+      a.pause();
+      a.currentTime = 0;
+    } catch (e) {}
+    try {
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  }
+  var STANDALONE = !!window.navigator.standalone;
+  if (STANDALONE) document.addEventListener('touchstart', function pre() {
+    [[1050, 0.07], [780, 0.07], [420, 0.12], [620, 0.07]].forEach(function (z) {
+      var k = z[0] + '_' + z[1];
+      if (!SND[k]) {
+        var a = SND[k] = new Audio(wav(z[0], z[1]));
+        a.preload = 'auto';
+        try {
+          a.load();
+        } catch (e) {}
+      }
+    });
+    document.removeEventListener('touchstart', pre, true);
+  }, true);
   function beep(f, len) {
+    if (STANDALONE) {
+      snd(f, len);
+      return;
+    }
     var c = audio();
     if (!c) return;
     try {
