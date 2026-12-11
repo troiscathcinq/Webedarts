@@ -140,6 +140,14 @@ table.t{width:100%;border-collapse:collapse;background:var(--pn)}
 .phead{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-bottom:18px}.phead .av.xl{margin:0 16px 0 0;width:84px;height:84px;font-size:36px}.phead h2{font-size:40px}
 #toast{position:fixed;left:50%;bottom:28px;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#f2eee4;color:#121517;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
 #toast.on{opacity:1}
+.vtitle{font-size:17px;text-align:center;margin:0 0 6px}.vtitle .mu{color:var(--mu)}
+.slots{display:-webkit-flex;display:flex;margin:0 0 6px}
+.slot{-webkit-flex:1;flex:1;margin:0 4px;height:66px;border-radius:10px;border:2px dashed var(--ln);display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;color:var(--mu)}
+.slot b{font-family:"Barlow Condensed",Arial,sans-serif;font-size:34px;line-height:1;font-weight:700}.slot span{font-size:12px}
+.slot.on{border-style:solid;border-color:var(--grn);background:var(--gt);color:var(--ink)}.slot.on span{color:#9fd9bb}
+.slot.tot{border-style:solid;border-color:var(--ln);background:var(--pn2);color:var(--ink)}
+.slots.prev .slot.on{border-color:var(--ln);background:var(--pn);color:var(--mu)}.slots.prev .slot.on span{color:var(--mu)}
+.who{display:none}
 </style></head><body>
 <div id="app"><div class="wrap"><h1 style="font-size:48px">WebéDarts</h1><p class="status">Chargement…</p></div></div>
 <div id="toast"></div>
@@ -459,6 +467,7 @@ if (!Object.values) Object.values = function (o) {
   }
   function endTurn(S, bust) {
     var p = S.cur;
+    S.lastP = p;
     S.last[p] = {
       d: S.turn,
       bust: !!bust
@@ -951,9 +960,30 @@ if (!Object.values) Object.values = function (o) {
     }
     return `${st.kills} vie(s) retirée(s)`;
   }
+  function volley(g, S) {
+    if (S.done) return '<div class="vtitle">Partie terminée</div>';
+    var x = g.type[0] === 'x',
+      sum = function sum(a) {
+        return a.reduce(function (t, d) {
+          return t + d[0] * d[1];
+        }, 0);
+      };
+    var slot = function slot(d, i) {
+      return d ? `<div class="slot on"><b>${dl(d)}</b><span>${d[0] * d[1]} pts</span></div>` : `<div class="slot"><b>–</b><span>fléchette ${i + 1}</span></div>`;
+    };
+    var three = function three(a) {
+      return [0, 1, 2].map(function (i) {
+        return slot(a[i], i);
+      }).join('');
+    };
+    if (S.turn.length) return `<div class="vtitle">Volée de <b>${esc(S.names[S.cur])}</b> · fléchette ${S.turn.length + 1} sur 3</div><div class="slots">${three(S.turn)}${x ? `<div class="slot tot"><b>${sum(S.turn)}</b><span>total</span></div>` : ''}</div>`;
+    var lp = S.lastP,
+      L = lp != null && S.last[lp] && S.last[lp].d.length ? S.last[lp] : null;
+    return `<div class="vtitle">À <b>${esc(S.names[S.cur])}</b> de lancer${L ? ` · <span class="mu">volée précédente de ${esc(S.names[lp])}</span>` : ''}</div><div class="slots ${L ? 'prev' : ''}">${three(L ? L.d : [])}${x ? `<div class="slot tot"><b>${L ? L.bust ? 'Bust' : sum(L.d) : '0'}</b><span>total</span></div>` : ''}</div>`;
+  }
   function renderGame() {
     var land = innerWidth > innerHeight && innerWidth > 760,
-      kh = land ? Math.max(56, Math.floor((innerHeight - 250) / 4)) : 60;
+      kh = land ? Math.max(54, Math.floor((innerHeight - 300) / 4)) : 58;
     var g = cur,
       S = play(g),
       n = g.pids.length,
@@ -1026,7 +1056,7 @@ if (!Object.values) Object.values = function (o) {
     }).join('')}</div><div class="row c"><button class="btn" data-a="undo">Annuler la dernière fléchette</button><button class="btn pri" data-a="save">Enregistrer la partie</button></div></div></div>` : '';
     return `<div class="game ${land ? 'land' : ''}" style="height:${innerHeight}px"><div class="gl ${n > 4 ? 'many' : ''}"><div class="ghead"><h2>${title}</h2><button class="btn sm" data-a="gohome">Accueil</button><button class="btn sm dng" data-a="abandon">Abandonner</button></div>
   ${S.msg ? `<div class="msg ${S.msg[0]}">${esc(S.msg[1])}</div>` : ''}${board}</div>
-  <div class="kp"><div class="who">${S.done ? 'Partie terminée' : `À <b>${esc(S.names[S.cur])}</b> · fléchette ${S.turn.length + 1} sur 3`}</div>
+  <div class="kp">${volley(g, S)}
   <div class="mods"><button class="k s ${mod === 1 ? 'on' : ''}" data-a="mod" data-v="1">Simple</button><button class="k d ${mod === 2 ? 'on' : ''}" data-a="mod" data-v="2">Double</button><button class="k t ${mod === 3 ? 'on' : ''}" data-a="mod" data-v="3">Triple</button></div>
   <div class="nums">${_toConsumableArray(Array(20)).map(function (_, i) {
       return `<button class="k ${hl.has(i + 1) ? 'hl' : ''}" style="height:${kh}px" data-a="k" data-v="${i + 1}">${i + 1}</button>`;
@@ -1533,9 +1563,53 @@ if (!Object.values) Object.values = function (o) {
       r.readAsDataURL(file);
     });
   }
+  var AC = null;
+  function audio() {
+    if (AC) return AC;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (C) AC = new C();
+    } catch (e) {}
+    return AC;
+  }
+  function beep(f, len) {
+    var c = audio();
+    if (!c) return;
+    try {
+      if (c.state === 'suspended' && c.resume) c.resume();
+      var o = c.createOscillator(),
+        gn = c.createGain(),
+        t = c.currentTime;
+      o.type = 'sine';
+      o.frequency.value = f;
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(0.3, t + 0.006);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(gn);
+      gn.connect(c.destination);
+      o.start(t);
+      o.stop(t + len + 0.02);
+    } catch (e) {}
+  }
+  document.addEventListener('touchend', function () {
+    var c = audio();
+    if (c && !c._u) {
+      try {
+        var b = c.createBuffer(1, 1, 22050),
+          s = c.createBufferSource();
+        s.buffer = b;
+        s.connect(c.destination);
+        s.start(0);
+        c._u = true;
+      } catch (e) {}
+    }
+  }, true);
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]');
-    if (b) act(b.dataset.a, b.dataset.v);
+    if (!b) return;
+    var a = b.dataset.a;
+    beep(a === 'k' || a === 'miss' ? 1050 : a === 'mod' ? 780 : a === 'undo' ? 420 : 620, a === 'undo' ? 0.12 : 0.07);
+    act(a, b.dataset.v);
   });
   document.addEventListener('input', function (e) {
     if (e.target.id === 'pname' && edit) edit.name = e.target.value;
