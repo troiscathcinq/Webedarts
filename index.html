@@ -1272,7 +1272,7 @@ if (!Object.values) Object.values = function (o) {
     if (!voiceOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
     var go = function go() {
       try {
-        speechSynthesis.cancel();
+        if (speechSynthesis.speaking) speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(t);
         if (!VOICE) pickVoice();
         if (VOICE) u.voice = VOICE;
@@ -1283,10 +1283,7 @@ if (!Object.values) Object.values = function (o) {
         speechSynthesis.speak(u);
       } catch (e) {}
     };
-    if (now || !speechReady) {
-      speechReady = true;
-      go();
-    } else setTimeout(go, 180);
+    go();
   }
   function announce(g, S0, S1) {
     if (g.type[0] !== 'x') return;
@@ -1312,6 +1309,17 @@ if (!Object.values) Object.values = function (o) {
       return;
     }
     say(tot === 180 ? 'Cent quatre-vingts !' : String(tot));
+  }
+  var primed = false;
+  function primeSpeech() {
+    if (primed || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    primed = true;
+    try {
+      var u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      u.lang = 'fr-FR';
+      speechSynthesis.speak(u);
+    } catch (e) {}
   }
   function dart(s, m) {
     if (!cur) return;
@@ -1592,7 +1600,12 @@ if (!Object.values) Object.values = function (o) {
       case 'voice':
         voiceOn = !voiceOn;
         LS.set('wd.voice', voiceOn);
-        if (voiceOn) say('Voix activée.', true);
+        if (voiceOn) {
+          if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) toast('La voix n\u2019est pas disponible dans ce mode sur cet iPad');else {
+            say('Voix activée.');
+            toast(VOICE ? 'Voix : ' + VOICE.name : 'Voix française par défaut');
+          }
+        }
         break;
       case 'abandon':
         ask = {
@@ -1803,6 +1816,7 @@ if (!Object.values) Object.values = function (o) {
     Object.keys(SOUNDS).forEach(pool);
   }, 50);
   function press(b) {
+    primeSpeech();
     var a = b.dataset.a;
     sound(a === 'k' ? 'hit' : a === 'miss' ? 'miss' : a === 'mod' ? 'mod' : a === 'undo' ? 'undo' : 'ui');
     act(a, b.dataset.v);
