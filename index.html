@@ -121,7 +121,7 @@ h1,h2,h3,.num{font-family:"Barlow Condensed","Helvetica Neue",Arial,sans-serif;f
 .mods .k.s.on{background:var(--ink);color:var(--bg)}
 .mods .k.d.on{background:var(--grn);border-color:var(--grn);color:#fff}
 .mods .k.t.on{background:var(--red);border-color:var(--red);color:#fff}
-.kb .miss{color:var(--mu)}
+.kb .miss{color:var(--ink);font-size:32px}
 .ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.74);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:20px;z-index:10}
 .dlg{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:26px;max-width:540px;width:100%;text-align:center}
 .dlg>*{margin-bottom:16px}.dlg>*:last-child{margin-bottom:0}
@@ -340,7 +340,7 @@ if (!Object.values) Object.values = function (o) {
     var _d = _slicedToArray(d, 2),
       s = _d[0],
       m = _d[1];
-    if (!s) return 'Raté';
+    if (!s) return '0';
     if (s === 25) return m === 2 ? 'Bull' : '25';
     return (m === 3 ? 'T' : m === 2 ? 'D' : '') + s;
   }
@@ -1063,7 +1063,7 @@ if (!Object.values) Object.values = function (o) {
   <div class="nums">${_toConsumableArray(Array(20)).map(function (_, i) {
       return `<button class="k ${hl.has(i + 1) ? 'hl' : ''}" style="height:${kh}px" data-a="k" data-v="${i + 1}">${i + 1}</button>`;
     }).join('')}</div>
-  <div class="kb"><button class="k ${hl.has(25) ? 'hl' : ''} ${mod === 3 ? 'dim' : ''}" data-a="k" data-v="25">${mod === 2 ? 'Bull 50' : 'Bull 25'}</button><button class="k miss" data-a="miss">Raté</button><button class="k" data-a="undo">Annuler</button></div></div></div>${done}`;
+  <div class="kb"><button class="k ${hl.has(25) ? 'hl' : ''} ${mod === 3 ? 'dim' : ''}" data-a="k" data-v="25">${mod === 2 ? 'Bull 50' : 'Bull 25'}</button><button class="k miss" data-a="miss">0</button><button class="k" data-a="undo">Annuler</button></div></div></div>${done}`;
   }
   function renderAfter() {
     var g = lastGame;
