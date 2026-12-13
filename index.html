@@ -1056,7 +1056,7 @@ if (!Object.values) Object.values = function (o) {
     var done = S.done ? `<div class="ov"><div class="dlg">${av(g.pids[S.winner], g, 'xl')}<h2>${n > 1 ? esc(S.names[S.winner]) + ' gagne' : 'Partie terminée'}</h2><div class="sumr">${g.pids.map(function (id, i) {
       return `<div><span>${esc(S.names[i])}</span><span>${summary(g, S, i)}</span></div>`;
     }).join('')}</div><div class="row c"><button class="btn" data-a="undo">Annuler la dernière fléchette</button><button class="btn pri" data-a="save">Enregistrer la partie</button></div></div></div>` : '';
-    return `<div class="game ${land ? 'land' : ''}" style="height:${innerHeight}px"><div class="gl ${n > 4 ? 'many' : ''}"><div class="ghead"><h2>${title}</h2><button class="btn sm" data-a="gohome">Accueil</button><button class="btn sm dng" data-a="abandon">Abandonner</button></div>
+    return `<div class="game ${land ? 'land' : ''}" style="height:${innerHeight}px"><div class="gl ${n > 4 ? 'many' : ''}"><div class="ghead"><h2>${title}</h2><button class="btn sm" data-a="voice">Voix : ${voiceOn ? 'oui' : 'non'}</button><button class="btn sm" data-a="gohome">Accueil</button><button class="btn sm dng" data-a="abandon">Abandonner</button></div>
   ${S.msg ? `<div class="msg ${S.msg[0]}">${esc(S.msg[1])}</div>` : ''}${board}</div>
   <div class="kp">${volley(g, S)}
   <div class="mods"><button class="k s ${mod === 1 ? 'on' : ''}" data-a="mod" data-v="1">Simple</button><button class="k d ${mod === 2 ? 'on' : ''}" data-a="mod" data-v="2">Double</button><button class="k t ${mod === 3 ? 'on' : ''}" data-a="mod" data-v="3">Triple</button></div>
@@ -1247,9 +1247,76 @@ if (!Object.values) Object.values = function (o) {
       navigator.wakeLock && navigator.wakeLock.request('screen').catch(function () {});
     } catch (e) {}
   }
+  var voiceOn = LS.get('wd.voice', true),
+    VOICE = null,
+    speechReady = false;
+  function pickVoice() {
+    try {
+      var vs = speechSynthesis.getVoices() || [];
+      VOICE = vs.filter(function (v) {
+        return /^fr[-_]FR/i.test(v.lang) && /thomas/i.test(v.name);
+      })[0] || vs.filter(function (v) {
+        return /^fr[-_]FR/i.test(v.lang);
+      })[0] || vs.filter(function (v) {
+        return /^fr/i.test(v.lang);
+      })[0] || null;
+    } catch (e) {}
+  }
+  try {
+    if (window.speechSynthesis) {
+      pickVoice();
+      speechSynthesis.onvoiceschanged = pickVoice;
+    }
+  } catch (e) {}
+  function say(t, now) {
+    if (!voiceOn || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    var go = function go() {
+      try {
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(t);
+        if (!VOICE) pickVoice();
+        if (VOICE) u.voice = VOICE;
+        u.lang = 'fr-FR';
+        u.rate = 0.95;
+        u.pitch = 0.85;
+        u.volume = 1;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    };
+    if (now || !speechReady) {
+      speechReady = true;
+      go();
+    } else setTimeout(go, 180);
+  }
+  function announce(g, S0, S1) {
+    if (g.type[0] !== 'x') return;
+    var p = S0.cur,
+      nm = S1.names[p];
+    var ended = S1.done || S1.leg !== S0.leg || S1.cur !== p;
+    if (!ended) return;
+    var L = S1.last[p],
+      d = (S0.turn || []).concat([g.ev[g.ev.length - 1]]),
+      tot = d.reduce(function (a, x) {
+        return a + x[0] * x[1];
+      }, 0);
+    if (S1.done) {
+      say(tot + '. Partie pour ' + nm + ' !');
+      return;
+    }
+    if (S1.leg !== S0.leg) {
+      say(tot + '. Manche pour ' + nm + '.');
+      return;
+    }
+    if (L && L.bust) {
+      say('Pas de score.');
+      return;
+    }
+    say(tot === 180 ? 'Cent quatre-vingts !' : String(tot));
+  }
   function dart(s, m) {
     if (!cur) return;
-    if (play(cur).done) return;
+    var S0 = play(cur);
+    if (S0.done) return;
     if (s === 25 && m === 3) {
       toast('Pas de triple au bull');
       return;
@@ -1257,6 +1324,9 @@ if (!Object.values) Object.values = function (o) {
     cur.ev.push([s, m]);
     mod = 1;
     saveCur();
+    try {
+      announce(cur, S0, play(cur));
+    } catch (e) {}
   }
   function saveGame() {
     var g = cur,
@@ -1518,6 +1588,11 @@ if (!Object.values) Object.values = function (o) {
         break;
       case 'gohome':
         view = 'home';
+        break;
+      case 'voice':
+        voiceOn = !voiceOn;
+        LS.set('wd.voice', voiceOn);
+        if (voiceOn) say('Voix activée.', true);
         break;
       case 'abandon':
         ask = {
