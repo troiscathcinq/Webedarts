@@ -1289,7 +1289,7 @@ if (!Object.values) Object.values = function (o) {
     if (g.type[0] !== 'x') return;
     var p = S0.cur,
       nm = S1.names[p];
-    var ended = S1.done || S1.leg !== S0.leg || S1.cur !== p;
+    var ended = S1.done || S1.leg !== S0.leg || S1.turn.length === 0;
     if (!ended) return;
     var L = S1.last[p],
       d = (S0.turn || []).concat([g.ev[g.ev.length - 1]]),
