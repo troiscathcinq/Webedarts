@@ -49,12 +49,18 @@ function repeat(s,n){let r='';for(let i=0;i<n;i++)r+=s;return r}
 const FIN=[16,20,8,18,12,10,14,4,6,2,19,17,15,13,11,9,7,5,3,1].map(i=>[i,2]);FIN.push([25,2]);
 const ALL=[];for(let i=20;i>=1;i--)ALL.push([i,3]);ALL.push([25,2],[25,1]);for(let i=20;i>=1;i--)ALL.push([i,1]);for(let i=20;i>=1;i--)ALL.push([i,2]);
 const coCache={};
-function best(v){if(v>=1&&v<=20)return [v,1];if(v===25)return [25,1];if(v===50)return [25,2];if(v>20&&v<=60&&v%3===0)return [v/3,3];if(v>20&&v<=40&&v%2===0)return [v/2,2];return null}
-function checkout(r,left){const key=r+'_'+left;if(key in coCache)return coCache[key];let res=null;const fv=v=>{for(const f of FIN)if(f[0]*f[1]===v)return f;return null};
-  if(r>=2&&r<=170){outer:for(let n=1;n<=left;n++){
-    if(n===1){const f=fv(r);if(f){res=[f];break}}
-    if(n===2){for(const f of FIN){const a=best(r-f[0]*f[1]);if(a){res=[a,f];break outer}}}
-    if(n===3){for(const a of ALL)for(const f of FIN){const b=best(r-a[0]*a[1]-f[0]*f[1]);if(b){res=[a,b,f];break outer}}}}}
+const dcost=d=>d[0]===25?(d[1]===2?4:3):d[1]===1?1:d[1]===3?2:3;
+const dv=d=>d[0]*d[1];
+/* Finition conseillée : le moins de fléchettes possible, puis les cibles les plus simples (simple < triple < double), en finissant de préférence par D20, D16, D8… */
+function checkout(r,left,dout){const key=r+'_'+left+'_'+(dout?1:0);if(key in coCache)return coCache[key];let res=null,rc=1e9;
+  const LAST=dout?FIN:ALL,lc=d=>dout?FIN.indexOf(d)*0.05+(d[0]===25?1.5:0):dcost(d);
+  if(r>=2-(dout?0:1)&&r<=(dout?170:180)){
+    for(let n=1;n<=left&&!res;n++){
+      for(const f of LAST){const rest=r-dv(f);if(rest<0)continue;
+        if(n===1){if(rest===0&&lc(f)<rc){res=[f];rc=lc(f)}continue}
+        for(const a of ALL){const r2=rest-dv(a);if(r2<0)continue;
+          if(n===2){if(r2===0){const c=dcost(a)+lc(f);if(c<rc){res=[a,f];rc=c}}continue}
+          for(const b of ALL){if(r2-dv(b)!==0)continue;const c=dcost(a)+dcost(b)+lc(f);if(c<rc){res=dv(a)>=dv(b)?[a,b,f]:[b,a,f];rc=c}}}}}}
   return coCache[key]=res}
 function nextP(S,p){for(let i=1;i<=S.n;i++){const q=(p+i)%S.n;if(!S.out[q])return q}return p}
 function endTurn(S,bust){const p=S.cur;S.last[p]={d:S.turn,bust:!!bust};S.turn=[];S.cur=nextP(S,p);if(S.scores)S.ts=S.scores[S.cur]}
@@ -167,7 +173,7 @@ function renderGame(){const g=cur,S=play(g),n=g.pids.length,left=3-S.turn.length
     let sub='',big='',info=td.map(d=>`<span class="chip">${dl(d)}</span>`).join('');
     if(x){sub=`Moy. ${st.darts?(st.pts/st.darts*3).toFixed(1):'–'}`+(g.opts.legs>1?` · Manches ${S.legs[i]}/${g.opts.legs}`:'');big=S.scores[i];
       if(td.length)info+=(!isC&&S.last[i]&&S.last[i].bust)?'<span class="chip bust">Bust</span>':`<span class="chip tot">= ${td.reduce((a,d)=>a+d[0]*d[1],0)}</span>`;
-      if(isC&&g.opts.dout){const co=checkout(S.scores[i],left);if(co)info+=`<span class="lbl">Finir</span>${co.map(d=>`<span class="chip co">${dl(d)}</span>`).join('')}`}}
+      if(isC){const co=checkout(S.scores[i],left,g.opts.dout);if(co)info+=`<span class="lbl">Finir</span>${co.map(d=>`<span class="chip co">${dl(d)}</span>`).join('')}`}}
     else if(g.type==='atc'){const t=S.tg[S.pos[i]];big=t===undefined?'Fini':(t===25?'Bull':t);sub=`${st.darts} fl. · ${st.darts?Math.round(st.hits/st.darts*100):0} % de réussite`;
       info=`<span class="prog"><i style="width:${(S.pos[i]/S.tg.length*100).toFixed(1)}%"></i></span>`+info}
     else{big=S.nums[i];sub=S.out[i]?'Éliminé':`<span class="lives">${repeat('●',Math.max(0,S.lives[i]))}${repeat('○',Math.max(0,(g.opts.lives||3)-S.lives[i]))}</span>${S.killer[i]?' · <span class="kl">Killer</span>':''}`}
@@ -178,10 +184,12 @@ function renderGame(){const g=cur,S=play(g),n=g.pids.length,left=3-S.turn.length
   if(g.type==='killer'&&!S.done){if(!S.killer[S.cur])hl[S.nums[S.cur]]=1;else S.nums.forEach((v,i)=>{if(i!==S.cur&&!S.out[i])hl[v]=1})}
   const title=TYPES[g.type].n+(x?` · Manche ${S.leg}${g.opts.legs>1&&n>1?', '+esc(S.names[S.legStart])+' engage':''} · sortie ${g.opts.dout?'double':'simple'}`:'');
   const done=S.done?`<div class="ov"><div class="dlg">${av(g.pids[S.winner],g,'xl')}<h2>${n>1?esc(S.names[S.winner])+' gagne':'Partie terminée'}</h2><div class="sumr">${g.pids.map((id,i)=>`<div><span>${esc(S.names[i])}</span><span>${summary(g,S,i)}</span></div>`).join('')}</div><div class="row c"><button class="btn" data-a="undo">Annuler la dernière fléchette</button><button class="btn pri" data-a="save">Enregistrer la partie</button></div></div></div>`:'';
+  const coNow=x&&!S.done?checkout(S.scores[S.cur],left,g.opts.dout):null;
+  const coBar=coNow?`<div class="cobar"><span>Pour finir</span>${coNow.map(d=>`<b>${dl(d)}</b>`).join('')}</div>`:'';
   const nums=range(4).map(r=>`<div class="nr">${range(5).map(c=>{const v=r*5+c+1;return `<button class="k ${hl[v]?'hl':''}" data-a="k" data-v="${v}">${v}</button>`}).join('')}</div>`).join('');
   return `<div class="game"><div class="gl ${n>4?'many':''}"><div class="ghead"><h2>${title}</h2><button class="btn sm" data-a="gohome">Accueil</button><button class="btn sm dng" data-a="abandon">Abandonner</button></div>
   ${S.msg?`<div class="msg ${S.msg[0]}">${esc(S.msg[1])}</div>`:''}${board}</div>
-  <div class="kp"><div class="who">${S.done?'Partie terminée':`À <b>${esc(S.names[S.cur])}</b> · fléchette ${S.turn.length+1} sur 3`}</div>
+  <div class="kp"><div class="who">${S.done?'Partie terminée':`À <b>${esc(S.names[S.cur])}</b> · fléchette ${S.turn.length+1} sur 3`}</div>${coBar}
   <div class="mods"><button class="k s ${mod===1?'on':''}" data-a="mod" data-v="1">Simple</button><button class="k d ${mod===2?'on':''}" data-a="mod" data-v="2">Double</button><button class="k t ${mod===3?'on':''}" data-a="mod" data-v="3">Triple</button></div>
   <div class="nums">${nums}</div>
   <div class="kb"><button class="k ${hl[25]?'hl':''} ${mod===3?'dim':''}" data-a="k" data-v="25">${mod===2?'Bull 50':'Bull 25'}</button><button class="k miss" data-a="miss">Raté</button><button class="k" data-a="undo">Annuler</button></div></div></div>${done}`}
